@@ -507,8 +507,10 @@ async function loadJobs() {
 }
 $("jobs").addEventListener("click", (e) => { const id = e.target.closest("[data-job]")?.dataset.job; if (id) openJob(BigInt(id)); });
 
-async function openJob(id) {
-  currentJob = id; go("job"); const v = $("jobview"); v.innerHTML = '<div class="empty">Loading…</div>';
+let jobTimer;
+async function openJob(id, quiet) {
+  currentJob = id; const v = $("jobview"); clearTimeout(jobTimer);
+  if (!quiet) { go("job"); v.innerHTML = '<div class="empty">Loading…</div>'; }
   try {
     const [client, freelancer, amount, deliverBy, review, deliveredAt, , releasingAt, status] = await pub.readContract({ address: ESCROW, abi: escrowAbi, functionName: "jobs", args: [id] });
     const isClient = account && client.toLowerCase() === account.toLowerCase();
@@ -524,7 +526,7 @@ async function openJob(id) {
       if (isClient) { hint = `${other} says it’s done. Check it. If you do nothing, they’re paid on ${dt(ends)}.`; acts = `<button class="cta green" data-act="approve">Looks good, pay them</button><input id="dr" class="inp" placeholder="Not right? Say what’s wrong" style="margin:12px 0 10px" /><button class="cta ghost" data-act="dispute">Open a dispute</button>`; }
       else { hint = `Done! ${other} is checking it until ${dt(ends)}.`; if (now >= ends) acts = `<button class="cta green" data-act="release">Collect my payment</button>`; }
     } else if (status === 3) hint = "A dispute is open. Our agent will look at both sides and decide.";
-    else if (status === 4 || status === 5) { hint = "Turning dollars into naira. This takes a minute or two."; if (!isClient && status === 4 && now > Number(releasingAt) + 3600) acts = `<button class="cta ghost" data-act="claim">Take dollars instead</button>`; }
+    else if (status === 4 || status === 5) { hint = `Turning dollars into naira. Started ${dt(releasingAt)}. This takes a minute or two.`; if (!isClient && status === 4 && now > Number(releasingAt) + 3600) acts = `<button class="cta ghost" data-act="claim">Take dollars instead</button>`; }
     else if (status === 6) hint = isClient ? `${other} has been paid in naira. All done 🎉` : "Your naira has been sent to your wallet 🎉";
     else if (status === 7) hint = isClient ? `${other} has been paid in dollars. All done 🎉` : "Paid to your wallet in dollars 🎉";
     else if (status === 8) hint = "This payment was refunded.";
@@ -533,6 +535,8 @@ async function openJob(id) {
     v.innerHTML = `<div class="card" style="text-align:center"><fluent-avatar size="56" name="${esc(other)}"></fluent-avatar><div class="txt" style="margin-top:6px">${isClient ? "You’re paying" : "You’ll get paid by"}</div><div style="font-weight:900;font-size:22px">${esc(other)}</div>
       <div class="amount" style="min-height:0;padding:6px 0">${esc(money(amount))}</div>${note ? `<div class="txt">“${esc(note)}”</div>` : ""}</div>
       <div class="card"><ul class="tl">${tl}</ul><p class="txt" style="margin:8px 0 0">${esc(hint)}</p></div>${acts ? `<div class="card">${acts}</div>` : ""}`;
+    // Keep the tracker fresh while something is still happening (skip while the user is typing).
+    if ([1, 2, 4, 5].includes(Number(status))) jobTimer = setTimeout(() => { if (currentJob === id && $("s-job").classList.contains("on") && !document.activeElement?.matches?.("input")) openJob(id, true); else if (currentJob === id) jobTimer = setTimeout(() => openJob(id, true), 8000); }, 8000);
   } catch (e) { v.innerHTML = `<div class="empty">Couldn’t load this payment. ${esc(friendly(e))}</div>`; }
 }
 $("jobview").addEventListener("click", (e) => {
