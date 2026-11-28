@@ -4,7 +4,7 @@
 
 <img src="docs/brand/held-icon.svg" width="72" alt="Held logo" />
 
-**Live demo:** https://technicaldee.github.io/agent-escrow-celo/ (works in MiniPay and MetaMask)
+**Live demo:** https://held.chvmp.com/ (works in MiniPay and MetaMask)
 
 | | |
 |---|---|

@@ -11,3 +11,4 @@ coverage/
 .DS_Store
 .agent-state.json
 agent.log
+video-out/

@@ -5,7 +5,7 @@
   "services": [
     {
       "name": "web",
-      "endpoint": "https://technicaldee.github.io/agent-escrow-celo/"
+      "endpoint": "https://held.chvmp.com/"
     },
     {
       "name": "escrow",
@@ -23,5 +23,5 @@
       "agentRegistry": "eip155:42220:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432"
     }
   ],
-  "image": "https://technicaldee.github.io/agent-escrow-celo/brand/icon-512.png"
+  "image": "https://held.chvmp.com/brand/icon-512.png"
 }
